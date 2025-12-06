@@ -1,0 +1,654 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Untuk Cyn — Permintaan Maaf & Cerita (Final)</title>
+<meta name="description" content="Halaman personal interaktif — permintaan maaf, cerita personal, musik, dan penutup yang elegan." />
+<style>
+  :root{
+    --bg1:#071526; --bg2:#041018; --card:#081728; --accent:#ff7b7b;
+    --muted:#9fb0c6; --glass: rgba(255,255,255,0.03);
+    --radius:14px;
+    --glass-strong: rgba(255,255,255,0.04);
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,"Helvetica Neue",Arial;color:#e8f6ff;background:
+    radial-gradient(1200px 600px at 10% 10%, rgba(50,80,110,0.08), transparent 6%),
+    radial-gradient(1000px 500px at 90% 80%, rgba(120,65,95,0.06), transparent 6%),
+    linear-gradient(180deg,var(--bg1),var(--bg2));-webkit-font-smoothing:antialiased}
+  .wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+  .stage{width:460px;max-width:96%;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));border-radius:20px;padding:16px;border:1px solid rgba(255,255,255,0.03);box-shadow:0 30px 80px rgba(2,6,23,0.6);position:relative;overflow:hidden}
+  .topbar{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+  .photo{width:76px;height:76px;border-radius:999px;object-fit:cover;border:3px solid var(--glass-strong);background:linear-gradient(180deg,#081726,#06121a);cursor:pointer}
+  .title{flex:1}
+  h1{font-size:18px;margin:0;letter-spacing:0.2px}
+  .subtitle{color:var(--muted);font-size:13px;margin-top:4px}
+  .controls-top{display:flex;gap:8px;align-items:center}
+  .btn{cursor:pointer;padding:8px 12px;border-radius:10px;border:0;background:rgba(255,255,255,0.03);color:#ecf7ff;font-weight:700;font-size:13px}
+  .btn.ghost{background:transparent;border:1px solid rgba(255,255,255,0.04)}
+  .btn.accent{background:linear-gradient(90deg,var(--accent),#ff9a9a);box-shadow:0 8px 30px rgba(255,123,123,0.12);color:#08101a}
+  .content{margin-top:12px;min-height:360px;display:flex;flex-direction:column;gap:14px;align-items:center;justify-content:center;padding:4px}
+  .card{width:100%;background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.005));border-radius:12px;padding:14px;text-align:center;border:1px solid rgba(255,255,255,0.02);backdrop-filter: blur(4px)}
+  .muted{color:var(--muted);font-size:13px}
+  .big{font-size:16px;font-weight:700}
+  .progress{height:6px;background:rgba(255,255,255,0.03);border-radius:999px;overflow:hidden;margin-top:8px}
+  .bar{height:100%;width:0%;background:linear-gradient(90deg,#6be4b5,var(--accent));transition:width .35s ease}
+  .hidden{opacity:0;transform:translateY(10px) scale(.995);transition:all .48s cubic-bezier(.22,.9,.3,1)}
+  .visible{opacity:1;transform:none}
+  .confetti{position:absolute;inset:0;pointer-events:none;display:none}
+  .confetti.show{display:block}
+  .piece{position:absolute;width:8px;height:12px;opacity:0.95;animation:fall 1800ms linear forwards}
+  @keyframes fall{to{transform: translateY(120vh) rotate(720deg);opacity:0.95}}
+  .signature{font-size:13px;color:var(--muted);margin-top:10px;text-align:center;cursor:pointer}
+  /* apology */
+  .apology{display:flex;flex-direction:column;gap:10px;align-items:center}
+  .apology .bandage{font-size:34px;transform:rotate(-12deg);display:inline-block;animation:wiggle 1.2s ease-in-out infinite}
+  @keyframes wiggle{0%{transform:rotate(-8deg)}50%{transform:rotate(8deg)}100%{transform:rotate(-8deg)}}
+  .apology .sad-cat{font-size:48px;display:inline-block;opacity:0.95}
+  .apology .soft{color:#cfe9ff}
+  .apology .serious{font-weight:800;font-size:16px}
+  .apology textarea{width:100%;padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,0.04);background:rgba(255,255,255,0.01);color:#eaf5ff}
+  /* modal editor */
+  .modal{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);background:#071428;padding:18px;border-radius:12px;border:1px solid rgba(255,255,255,0.04);box-shadow:0 30px 80px rgba(3,8,20,0.7);z-index:120;display:none;min-width:320px;max-width:92%}
+  .modal.show{display:block;animation:scaleIn .18s cubic-bezier(.2,.9,.3,1)}
+  @keyframes scaleIn{0%{transform:translate(-50%,-50%) scale(.96)}100%{transform:translate(-50%,-50%) scale(1)}}
+  label{display:block;font-size:13px;margin-bottom:6px;color:var(--muted)}
+  input[type="text"], textarea{width:100%;padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,0.04);background:rgba(255,255,255,0.01);color:#eaf5ff;font-size:14px}
+  textarea{min-height:72px;resize:vertical}
+  .small{font-size:12px;color:var(--muted)}
+  .row{display:flex;gap:8px}
+  .col{flex:1}
+  .footer-actions{display:flex;gap:8px;justify-content:center;margin-top:10px}
+  .download-note{font-size:12px;color:var(--muted);text-align:center;margin-top:8px}
+  @media (max-width:520px){.stage{padding:12px}.photo{width:64px;height:64px}.stage{width:96%}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="stage" id="stage">
+    <div class="topbar">
+      <img id="photo" class="photo" src="https://picsum.photos/seed/cyn/400/400" alt="Cyn" title="Klik untuk ganti foto / upload">
+      <div class="title">
+        <h1 id="mainTitle">Untuk Cyn</h1>
+        <div class="subtitle">Sebelum cerita — ada sesuatu yang ingin aku sampaikan.</div>
+      </div>
+      <div class="controls-top">
+        <button class="btn ghost" id="editBtn">Edit</button>
+        <button class="btn" id="shareBtn">Salin Link</button>
+        <button class="btn ghost" id="downloadBtn">Download (.html)</button>
+        <button class="btn accent" id="startBtnSmall">Mulai</button>
+      </div>
+    </div>
+
+    <div class="content" id="content">
+      <!-- Dynamic sections go here -->
+    </div>
+
+    <div class="progress" aria-hidden="true"><div class="bar" id="bar"></div></div>
+    <div class="signature" id="signature">Dari: Seorang yang mengagumimu — (klik untuk ubah)</div>
+
+    <div style="margin-top:12px" class="card">
+      <div class="muted">Musik latar (opsional):</div>
+      <div style="display:flex;gap:8px;align-items:center;margin-top:8px">
+        <input type="file" id="audioUpload" accept="audio/*">
+        <input type="text" id="audioURL" placeholder="Atau tempel URL musik (mp3)...">
+        <button class="btn ghost" id="setAudioBtn">Set</button>
+      </div>
+      <audio id="bgAudio" controls style="width:100%;margin-top:8px" preload="none"></audio>
+      <div class="download-note small">Audio tidak auto-play. Gunakan musik yang kamu punya izin.</div>
+    </div>
+  </div>
+</div>
+
+<!-- confetti container -->
+<div class="confetti" id="confetti"></div>
+
+<!-- editor modal -->
+<div class="modal" id="modal">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+    <div style="font-weight:800">Edit Konten & Permintaan Maaf</div>
+    <div><button class="btn ghost" id="closeModal">Tutup</button></div>
+  </div>
+
+  <div style="margin-bottom:8px">
+    <label>Signature (yang tampil di bawah)</label>
+    <input type="text" id="fldSignature" placeholder="Dari: Seorang yang mengagumimu — (klik untuk ubah)">
+    <div class="small">Contoh: "Dari: Seorang yang mengagumimu — Taqy"</div>
+  </div>
+
+  <div style="margin-top:6px">
+    <label>Permintaan maaf (singkat & jujur)</label>
+    <textarea id="fldApology" placeholder="Contoh: Cyn, aku minta maaf karena aku berbohong tentang ... Aku menyesal."></textarea>
+    <div class="small">Saran: sebutkan kesalahan, ungkap penyesalan, tawarkan perbaikan. (1–3 kalimat ideal)</div>
+  </div>
+
+  <div style="margin-top:8px">
+    <label>Penjelasan singkat (opsional)</label>
+    <textarea id="fldExplain" placeholder="Konteks singkat (jangan membela diri)."></textarea>
+  </div>
+
+  <div style="margin-top:8px" class="row">
+    <div class="col">
+      <label>Hobi (pisah koma)</label>
+      <input type="text" id="fldHobbies" placeholder="Headbang, Baca buku">
+    </div>
+    <div class="col">
+      <label>Makanan (pisah koma)</label>
+      <input type="text" id="fldFoods" placeholder="Seafood, Latte">
+    </div>
+  </div>
+
+  <div style="margin-top:8px" class="row">
+    <div class="col">
+      <label>Musik / band (pisah koma)</label>
+      <input type="text" id="fldMusic" placeholder="BABYMETAL, System of a Down">
+    </div>
+    <div class="col">
+      <label>Suka (pisah koma)</label>
+      <input type="text" id="fldLikes" placeholder="Kucing, Alam">
+    </div>
+  </div>
+
+  <div style="margin-top:8px" class="row">
+    <div class="col">
+      <label>Tidak suka (pisah koma)</label>
+      <input type="text" id="fldDislikes" placeholder="Bohong">
+    </div>
+    <div class="col">
+      <label>Hal spesial (pisah koma)</label>
+      <input type="text" id="fldSpecial" placeholder="Lucu, Cantik, Asik">
+    </div>
+  </div>
+
+  <div style="margin-top:8px">
+    <label>Kalimat Penutup — Pertanyaan Akhir</label>
+    <input type="text" id="fldFinalQuestion" placeholder="Apakah aku punya sedikit kesempatan untuk mengenalmu lebih dekat?">
+  </div>
+
+  <div style="margin-top:8px">
+    <label>Catatan kecil di bawah tombol (Final Note)</label>
+    <input type="text" id="fldFinalNote" placeholder="(Tidak ada tombol 'Tidak' — hanya ruang untuk harapan.)">
+  </div>
+
+  <div style="margin-top:8px">
+    <label>Foto (opsional)</label>
+    <input type="file" id="photoUpload" accept="image/*">
+    <div class="small">Atau klik foto di header untuk ganti setelah menutup editor.</div>
+  </div>
+
+  <div class="footer-actions">
+    <button class="btn accent" id="saveBtn">Simpan & Tampilkan</button>
+    <button class="btn ghost" id="cancelBtn">Batal</button>
+  </div>
+
+  <div class="small" style="margin-top:10px">Tip: setelah menyimpan, gunakan tombol "Salin Link" untuk menyalin versi shareable (hash). Jika ingin dikirim sebagai file, gunakan tombol Download.</div>
+</div>
+
+<script>
+/* ==================== Helpers ==================== */
+function b64EncodeUnicode(str) {
+  return btoa(encodeURIComponent(str).replace(/%([0-9A-F]{2})/g,
+    function toSolidBytes(match, p1) {
+      return String.fromCharCode('0x' + p1);
+  }));
+}
+function b64DecodeUnicode(str) {
+  return decodeURIComponent(Array.prototype.map.call(atob(str), function(c) {
+      return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
+  }).join(''));
+}
+
+/* ==================== DATA (default) ==================== */
+let DATA = {
+  name: "Cyn",
+  apologyNeeded: true,
+  apologyText: "Cyn, aku minta maaf. Aku salah karena berbohong dan membuatmu kecewa. Aku menyesal dan ingin jujur.",
+  apologyExplain: "Aku sempat takut/tekanan lalu memilih bicara tidak jujur. Aku paham itu salah dan aku berjanji untuk lebih terbuka.",
+  hobbies: ["Headbang (versi bercanda)","(Sebenarnya suka baca buku?)"],
+  faveFoods: ["Seafood","Latte"],
+  music: ["Dongker","Feast","BABYMETAL","System of a Down"],
+  likes: ["Kucing","Alam"],
+  dislikes: ["Bohong"],
+  special: ["Lucu","Cantik","Asik","Menarik","Senyumnya","Seleranya"],
+  photo: "https://picsum.photos/seed/cyn/400/400",
+  audioURL: "",
+  signatureText: "Dari: Seorang yang mengagumimu — (klik untuk ubah)",
+  finalQuestion: "Apakah aku punya sedikit kesempatan untuk mengenalmu lebih dekat?",
+  finalNote: "(Tidak ada tombol \"Tidak\" — hanya ruang untuk harapan.)"
+};
+
+/* If a hash with data exists, load it (allows shareable links) */
+try{
+  if(location.hash && location.hash.length>1){
+    const code = location.hash.slice(1);
+    const json = b64DecodeUnicode(code);
+    const parsed = JSON.parse(json);
+    DATA = Object.assign({}, DATA, parsed);
+  }
+}catch(err){
+  console.warn("Failed to parse hash data:", err);
+}
+
+/* ==================== DOM refs ==================== */
+const content = document.getElementById('content');
+const bar = document.getElementById('bar');
+const confetti = document.getElementById('confetti');
+const photo = document.getElementById('photo');
+const signature = document.getElementById('signature');
+const modal = document.getElementById('modal');
+const editBtn = document.getElementById('editBtn');
+const closeModal = document.getElementById('closeModal');
+const saveBtn = document.getElementById('saveBtn');
+const cancelBtn = document.getElementById('cancelBtn');
+const startBtnSmall = document.getElementById('startBtnSmall');
+const shareBtn = document.getElementById('shareBtn');
+const downloadBtn = document.getElementById('downloadBtn');
+const photoUpload = document.getElementById('photoUpload');
+const audioUpload = document.getElementById('audioUpload');
+const audioURL = document.getElementById('audioURL');
+const setAudioBtn = document.getElementById('setAudioBtn');
+const bgAudio = document.getElementById('bgAudio');
+
+const fldSignature = document.getElementById('fldSignature');
+const fldApology = document.getElementById('fldApology');
+const fldExplain = document.getElementById('fldExplain');
+const fldHobbies = document.getElementById('fldHobbies');
+const fldFoods = document.getElementById('fldFoods');
+const fldMusic = document.getElementById('fldMusic');
+const fldLikes = document.getElementById('fldLikes');
+const fldDislikes = document.getElementById('fldDislikes');
+const fldSpecial = document.getElementById('fldSpecial');
+const fldFinalQuestion = document.getElementById('fldFinalQuestion');
+const fldFinalNote = document.getElementById('fldFinalNote');
+
+/* state */
+let SECTIONS = [];
+let idx = 0;
+let autoTimer = null;
+
+/* ==================== Build sections ==================== */
+function resetSections(){
+  content.innerHTML = '';
+  SECTIONS = [];
+  // apology first if needed
+  if(DATA.apologyNeeded){
+    SECTIONS.push({el: makeApologyCard(), delay:1200});
+  }
+  SECTIONS.push({el: makeIntro(), delay:900});
+  SECTIONS.push({el: makeHobby(), delay:1200});
+  SECTIONS.push({el: makeFavs(), delay:1200});
+  SECTIONS.push({el: makeLikes(), delay:1200});
+  SECTIONS.push({el: makeDislikes(), delay:900});
+  SECTIONS.push({el: makeSpecial(), delay:1400});
+  SECTIONS.push({el: makeFinal(), delay:1600});
+  SECTIONS.forEach(s=> content.appendChild(s.el));
+  showSection(0);
+}
+
+function makeSection(html){ const el = document.createElement('div'); el.className='card hidden'; el.innerHTML=html; return el; }
+
+function makeApologyCard(){
+  const html = `
+    <div class="apology">
+      <div class="bandage">🩹</div>
+      <div class="sad-cat">😿</div>
+      <div class="big serious">Aku tahu kamu kecewa.</div>
+      <div class="muted soft" style="white-space:pre-wrap">${escape(DATA.apologyText)}</div>
+      <div class="muted" style="margin-top:6px">${escape(DATA.apologyExplain)}</div>
+      <div style="display:flex;gap:8px;margin-top:8px">
+        <button class="btn accent" id="apologizeBtn">Sampaikan Maaf</button>
+        <button class="btn ghost" id="skipApologyBtn">Lewati</button>
+      </div>
+      <div class="funny small">Buat maafnya jujur, singkat, dan bercanda sedikit kalau cocok — lucu tapi tulus 😉</div>
+    </div>
+  `;
+  const el = makeSection(html);
+  setTimeout(()=> {
+    const ap = el.querySelector('#apologizeBtn');
+    const sk = el.querySelector('#skipApologyBtn');
+    if(ap) ap.addEventListener('click', ()=> doApologyFlow());
+    if(sk) sk.addEventListener('click', ()=> showSection(1));
+  },50);
+  return el;
+}
+
+function makeIntro(){
+  const html = `
+    <div class="muted">Layar ini hanya tentang satu orang.</div>
+    <div class="big">Ada yang sering mengisi pikiran.</div>
+    <div class="muted" style="margin-top:8px">Klik foto untuk ganti. Klik 'Edit' untuk ubah semua teks.</div>
+    <div style="margin-top:10px" class="row">
+      <div class="col"><button class="btn ghost" id="startBtn">Mulai</button></div>
+      <div class="col"><button class="btn" id="autoBtn">Auto Play</button></div>
+    </div>
+  `;
+  const el = makeSection(html);
+  setTimeout(()=> {
+    const startBtn = el.querySelector('#startBtn');
+    const autoBtn = el.querySelector('#autoBtn');
+    if(startBtn) startBtn.addEventListener('click', ()=> showSection( (DATA.apologyNeeded?1:1) ));
+    if(autoBtn) autoBtn.addEventListener('click', ()=> playSequential( (DATA.apologyNeeded?0:0) ));
+  },50);
+  return el;
+}
+
+function makeHobby(){
+  const hobby = (DATA.hobbies||[]).map(h=>`<div class="muted">• ${escape(h)}</div>`).join('');
+  const html = `
+    <div class="muted">🎸</div>
+    <div class="big">Hobi</div>
+    <div class="muted" style="margin-top:8px">${hobby}</div>
+    <div class="muted" style="margin-top:8px">Ketika melakukan ini, dia terlihat hidup.</div>
+  `;
+  return makeSection(html);
+}
+
+function makeFavs(){
+  const foods = (DATA.faveFoods||[]).join(" • ");
+  const music = (DATA.music||[]).join(", ");
+  const html = `
+    <div class="muted">🍽️ 🎶</div>
+    <div class="big">Favorit</div>
+    <div class="muted" style="margin-top:8px">Makanan: ${escape(foods)}</div>
+    <div class="muted">Musik: ${escape(music)}</div>
+  `;
+  return makeSection(html);
+}
+
+function makeLikes(){
+  const likes = (DATA.likes||[]).join(" • ");
+  const html = `
+    <div class="muted">🌿 🐱</div>
+    <div class="big">Yang dia suka</div>
+    <div class="muted" style="margin-top:8px">${escape(likes)}</div>
+  `;
+  return makeSection(html);
+}
+
+function makeDislikes(){
+  const dislikes = (DATA.dislikes||[]).join(", ");
+  const html = `
+    <div class="muted">❗</div>
+    <div class="big">Yang dia tidak suka</div>
+    <div class="muted" style="margin-top:8px">${escape(dislikes)}</div>
+  `;
+  return makeSection(html);
+}
+
+function makeSpecial(){
+  const special = (DATA.special||[]).join(" • ");
+  const html = `
+    <div class="muted">✨</div>
+    <div class="big">Kenapa dia istimewa</div>
+    <div class="muted" style="margin-top:8px">${escape(special)}</div>
+  `;
+  return makeSection(html);
+}
+
+function makeFinal(){
+  const question = DATA.finalQuestion || 'Apakah aku punya sedikit kesempatan untuk mengenalmu lebih dekat?';
+  const note = DATA.finalNote || '(Tidak ada tombol "Tidak" — hanya ruang untuk harapan.)';
+  const html = `
+    <div class="muted">💬</div>
+    <div class="big">…setelah mengetahui semua ini</div>
+    <div class="muted" style="margin-top:8px">Aku hanya ingin tahu satu hal:</div>
+    <div style="height:10px"></div>
+    <div class="big">${escape(question)}</div>
+    <div style="height:8px"></div>
+    <div style="display:flex;gap:8px;justify-content:center;margin-top:8px">
+      <button class="btn accent" id="yesBtn">Ya</button>
+      <button class="btn ghost" id="maybeBtn">Mungkin</button>
+    </div>
+    <div class="muted" style="margin-top:8px">${escape(note)}</div>
+  `;
+  const el = makeSection(html);
+  setTimeout(()=> {
+    const yes = el.querySelector('#yesBtn');
+    const maybe = el.querySelector('#maybeBtn');
+    if(yes) yes.addEventListener('click', ()=> handleFinal('yes'));
+    if(maybe) maybe.addEventListener('click', ()=> handleFinal('maybe'));
+  },50);
+  return el;
+}
+
+/* ==================== Navigation & Autoplay ==================== */
+function showSection(i){
+  if(i<0 || i>=SECTIONS.length) return;
+  SECTIONS.forEach((s,ind)=>{
+    if(ind<=i){ s.el.classList.add('visible'); s.el.classList.remove('hidden'); }
+    else { s.el.classList.remove('visible'); s.el.classList.add('hidden'); }
+  });
+  const p = Math.round((i / (SECTIONS.length-1)) * 100);
+  bar.style.width = p + '%';
+  idx = i;
+}
+function playSequential(start=0){
+  clearTimeout(autoTimer);
+  let i = start;
+  showSection(i);
+  function next(){
+    i++;
+    if(i<SECTIONS.length){
+      showSection(i);
+      autoTimer = setTimeout(next, SECTIONS[i].delay || 1200);
+    }
+  }
+  autoTimer = setTimeout(next, SECTIONS[i].delay || 1000);
+}
+
+/* ==================== Apology flow ==================== */
+function doApologyFlow(){
+  const current = SECTIONS[0].el;
+  const lines = [
+    "Aku tahu aku mengecewakanmu.",
+    DATA.apologyText,
+    DATA.apologyExplain,
+    "Aku siap bertanggung jawab dan memperbaiki. Bolehkah kita mulai lagi dari awal?"
+  ];
+  let i = 0;
+  try{ current.querySelector('.big').textContent = lines[0]; }catch(e){}
+  const mut = current.querySelector('.muted.soft');
+  mut.textContent = "";
+  const interval = setInterval(()=>{
+    i++;
+    if(i < lines.length){
+      mut.textContent = lines.slice(1, i+1).join("\n\n");
+    } else {
+      clearInterval(interval);
+      setTimeout(()=> {
+        const choice = confirm("Sudah tersampaikan. Ingin lanjut ke cerita utama sekarang?\nPilih 'OK' = Lanjut, 'Cancel' = Edit maaf lagi");
+        if(choice){
+          DATA.apologyNeeded = false;
+          rebuild();
+        } else {
+          openEditor();
+        }
+      }, 500);
+      burstConfetti(true);
+    }
+  }, 750);
+}
+
+/* ==================== Final handlers ==================== */
+function handleFinal(choice){
+  if(choice === 'yes'){
+    alert("Dia bilang 'Ya' 💖\nLangkah kecil yang indah. Lakukan santai dan hormat.");
+    burstConfetti();
+  } else {
+    alert("Dia bilang 'Mungkin' ✨\nItu sudah berarti. Beri ruang dan tunjukkan konsistensi.");
+  }
+}
+
+/* ==================== Confetti ==================== */
+function burstConfetti(little=false){
+  confetti.classList.add('show');
+  confetti.innerHTML = '';
+  const colors = ['#ff6b6b','#ffd93d','#6be4b5','#6bb0ff','#c985ff'];
+  const count = little? 18 : 40;
+  for(let i=0;i<count;i++){
+    const d = document.createElement('div');
+    d.className = 'piece';
+    d.style.left = (5 + Math.random()*90) + 'vw';
+    d.style.top = (5 + Math.random()*20) + 'vh';
+    d.style.background = colors[Math.floor(Math.random()*colors.length)];
+    d.style.width = (6 + Math.random()*8) + 'px';
+    d.style.height = (8 + Math.random()*12) + 'px';
+    d.style.borderRadius = (Math.random()>0.5? '2px' : '40%');
+    d.style.animationDuration = (700 + Math.random()*1400) + 'ms';
+    confetti.appendChild(d);
+    setTimeout(()=> { d.remove(); if(i===count-1) confetti.classList.remove('show'); }, 2600);
+  }
+}
+
+/* ==================== Editor logic ==================== */
+function openEditor(){
+  fldSignature.value = DATA.signatureText || '';
+  fldApology.value = DATA.apologyText || '';
+  fldExplain.value = DATA.apologyExplain || '';
+  fldHobbies.value = (DATA.hobbies || []).join(', ');
+  fldFoods.value = (DATA.faveFoods || []).join(', ');
+  fldMusic.value = (DATA.music || []).join(', ');
+  fldLikes.value = (DATA.likes || []).join(', ');
+  fldDislikes.value = (DATA.dislikes || []).join(', ');
+  fldSpecial.value = (DATA.special || []).join(', ');
+  fldFinalQuestion.value = DATA.finalQuestion || '';
+  fldFinalNote.value = DATA.finalNote || '';
+  modal.classList.add('show');
+}
+saveBtn.addEventListener('click', ()=>{
+  DATA.signatureText = fldSignature.value.trim() || DATA.signatureText;
+  DATA.apologyText = fldApology.value.trim() || DATA.apologyText;
+  DATA.apologyExplain = fldExplain.value.trim() || DATA.apologyExplain;
+  DATA.hobbies = fldHobbies.value.split(',').map(s=>s.trim()).filter(Boolean);
+  DATA.faveFoods = fldFoods.value.split(',').map(s=>s.trim()).filter(Boolean);
+  DATA.music = fldMusic.value.split(',').map(s=>s.trim()).filter(Boolean);
+  DATA.likes = fldLikes.value.split(',').map(s=>s.trim()).filter(Boolean);
+  DATA.dislikes = fldDislikes.value.split(',').map(s=>s.trim()).filter(Boolean);
+  DATA.special = fldSpecial.value.split(',').map(s=>s.trim()).filter(Boolean);
+  DATA.finalQuestion = fldFinalQuestion.value.trim() || DATA.finalQuestion;
+  DATA.finalNote = fldFinalNote.value.trim() || DATA.finalNote;
+  // update UI
+  document.getElementById('mainTitle').textContent = `Untuk ${DATA.name || 'Cyn'}`;
+  signature.textContent = DATA.signatureText;
+  modal.classList.remove('show');
+  rebuild();
+});
+cancelBtn.addEventListener('click', ()=> modal.classList.remove('show'));
+
+/* photo upload & click */
+photoUpload.addEventListener('change', (e)=>{
+  const f = e.target.files[0];
+  if(!f) return;
+  const url = URL.createObjectURL(f);
+  DATA.photo = url;
+  photo.src = url;
+});
+photo.addEventListener('click', ()=> photoUpload.click());
+
+/* audio upload & set */
+audioUpload.addEventListener('change', (e)=>{
+  const f = e.target.files[0];
+  if(!f) return;
+  const url = URL.createObjectURL(f);
+  DATA.audioURL = url;
+  bgAudio.src = url;
+  bgAudio.load();
+});
+setAudioBtn.addEventListener('click', ()=>{
+  const u = audioURL.value.trim();
+  if(u){
+    DATA.audioURL = u;
+    bgAudio.src = u;
+    bgAudio.load();
+    alert('Audio diset. Tekan tombol play untuk mendengarkan.');
+  } else alert('Masukkan URL audio atau unggah file.');
+});
+
+/* signature click quick edit */
+signature.addEventListener('click', ()=>{
+  const val = prompt('Ubah tanda tangan (yang tampil sebagai "Dari: ...")', DATA.signatureText || '');
+  if(val !== null){
+    DATA.signatureText = val;
+    signature.textContent = DATA.signatureText;
+  }
+});
+
+/* share (copy link with hash) */
+shareBtn.addEventListener('click', async ()=>{
+  try{
+    // remove blob: urls — they won't work as shareable
+    const safe = Object.assign({}, DATA);
+    if(safe.photo && safe.photo.startsWith('blob:')) safe.photo = '';
+    if(safe.audioURL && safe.audioURL.startsWith('blob:')) safe.audioURL = '';
+    const json = JSON.stringify(safe);
+    const code = b64EncodeUnicode(json);
+    const url = location.origin + location.pathname + '#' + code;
+    await navigator.clipboard.writeText(url);
+    alert('Link sudah disalin ke clipboard.\nCatatan: jika file masih lokal, upload ke hosting agar orang lain bisa membukanya.');
+  }catch(err){
+    alert('Gagal membuat link: '+ err);
+  }
+});
+
+/* ==================== Download filled HTML ==================== */
+downloadBtn.addEventListener('click', ()=>{
+  // create a copy of current document with current DATA encoded as hash
+  const safe = Object.assign({}, DATA);
+  if(safe.photo && safe.photo.startsWith('blob:')) safe.photo = '';
+  if(safe.audioURL && safe.audioURL.startsWith('blob:')) safe.audioURL = '';
+  const json = JSON.stringify(safe);
+  const code = b64EncodeUnicode(json);
+  // set hash in a copy of the HTML
+  const copyHtml = '<!doctype html>\n' + document.documentElement.outerHTML;
+  // ensure hash present
+  const updated = copyHtml.replace(/(<a[^>]*href="[^"]*)("|')/g, '$1$2'); // noop safe
+  // to be safe, set window.location.hash temporarily (so the outerHTML includes hash)
+  const originalHash = location.hash;
+  location.hash = code;
+  setTimeout(()=>{
+    const full = '<!doctype html>\n' + document.documentElement.outerHTML;
+    const blob = new Blob([full], {type: 'text/html;charset=utf-8'});
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'cyn_reveal_filled.html';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(a.href);
+    // restore hash
+    location.hash = originalHash;
+  }, 80);
+});
+
+/* ==================== Build & Rebuild ==================== */
+function rebuild(){
+  resetSections();
+}
+function resetAndShow(){ resetSections(); showSection(0); }
+
+function escape(s){ return String(s||'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;'); }
+
+/* ==================== Init ==================== */
+if(DATA.photo) photo.src = DATA.photo;
+if(DATA.audioURL) bgAudio.src = DATA.audioURL;
+signature.textContent = DATA.signatureText;
+document.getElementById('mainTitle').textContent = `Untuk ${DATA.name || 'Cyn'}`;
+resetSections();
+
+/* small UX */
+startBtnSmall.addEventListener('click', ()=> { showSection( (DATA.apologyNeeded?0:1) ); });
+editBtn.addEventListener('click', ()=> openEditor());
+
+document.addEventListener('keydown', (e)=>{
+  if(e.key === 'ArrowRight' || e.key === ' ') {
+    const next = Math.min(SECTIONS.length-1, idx+1);
+    showSection(next);
+  } else if(e.key === 'ArrowLeft') {
+    const prev = Math.max(0, idx-1);
+    showSection(prev);
+  }
+});
+</script>
+</body>
+</html>
